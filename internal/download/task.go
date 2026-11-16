@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 )
 
 type TaskStatus string
@@ -85,7 +86,7 @@ func (t *Task) Progress() float64 {
 
 type DownloadFunc func(romID int, fileName string, offset int64) (*http.Request, error)
 
-func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, onProgress func(done, total int64)) error {
+func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, speedLimit int64, onProgress func(done, total int64)) error {
 	if err := os.MkdirAll(t.DestDir, 0755); err != nil {
 		return fmt.Errorf("create dest dir: %w", err)
 	}
@@ -160,6 +161,11 @@ func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, onProgress fu
 	}
 
 	buf := make([]byte, 32*1024)
+	var throttleStart time.Time
+	var throttleBytes int64
+	if speedLimit > 0 {
+		throttleStart = time.Now()
+	}
 	for {
 		if t.IsCancelled() {
 			return fmt.Errorf("cancelled")
@@ -173,6 +179,18 @@ func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, onProgress fu
 			t.DoneBytes += int64(n)
 			if onProgress != nil {
 				onProgress(t.DoneBytes, t.TotalBytes)
+			}
+			if speedLimit > 0 {
+				throttleBytes += int64(n)
+				expected := time.Duration(float64(throttleBytes) / float64(speedLimit) * float64(time.Second))
+				elapsed := time.Since(throttleStart)
+				if expected > elapsed {
+					time.Sleep(expected - elapsed)
+				}
+				if throttleBytes > 1024*1024 {
+					throttleStart = time.Now()
+					throttleBytes = 0
+				}
 			}
 		}
 		if readErr == io.EOF {

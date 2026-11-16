@@ -14,6 +14,7 @@ type Config struct {
 	Servers     []romm.Server `json:"servers"`
 	DownloadDir string        `json:"download_dir"`
 	MaxParallel int           `json:"max_parallel"`
+	SpeedLimit  int64         `json:"speed_limit"`
 }
 
 type Store struct {
@@ -126,6 +127,19 @@ func (s *Store) GetDownloadDir() string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.config.DownloadDir
+}
+
+func (s *Store) SetSpeedLimit(bps int64) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.config.SpeedLimit = bps
+	return s.save()
+}
+
+func (s *Store) GetSpeedLimit() int64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.config.SpeedLimit
 }
 
 func (s *Store) SaveQueue(tasks []download.Task) error {

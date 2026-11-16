@@ -1,7 +1,6 @@
 package download
 
 import (
-	"fmt"
 	"net/http"
 	"os"
 	"sync"
@@ -23,6 +22,7 @@ type Manager struct {
 	tasks          []*Task
 	maxParallel    int
 	activeCount    int
+	speedLimit     int64
 	httpClient     *http.Client
 	onProgress     func(ProgressEvent)
 	onQueueChanged func([]Task)
@@ -47,7 +47,6 @@ func NewManager(maxParallel int, onProgress func(ProgressEvent), onQueueChanged 
 func (m *Manager) RestoreQueue(tasks []Task) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	fmt.Printf("[queue] restoring %d tasks\n", len(tasks))
 	for i := range tasks {
 		t := tasks[i]
 		if t.Status == StatusCompleted {
@@ -59,13 +58,16 @@ func (m *Manager) RestoreQueue(tasks []Task) {
 		tmpPath := t.TmpPath()
 		if info, err := os.Stat(tmpPath); err == nil {
 			t.DoneBytes = info.Size()
-			fmt.Printf("[queue] %s: resumed from %d bytes (%s)\n", t.RomName, t.DoneBytes, tmpPath)
-		} else {
-			fmt.Printf("[queue] %s: no .part found at %s\n", t.RomName, tmpPath)
 		}
 		m.tasks = append(m.tasks, &t)
 	}
 	m.startNext()
+}
+
+func (m *Manager) SetSpeedLimit(bps int64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.speedLimit = bps
 }
 
 func (m *Manager) RegisterServer(serverID string, fn DownloadFunc) {
@@ -151,10 +153,8 @@ func (m *Manager) startNext() {
 }
 
 func (m *Manager) run(task *Task) {
-	fmt.Printf("[dl] starting %s (server=%s, offset=%d)\n", task.RomName, task.ServerID, task.DoneBytes)
 	reqFn, ok := m.reqFns[task.ServerID]
 	if !ok {
-		fmt.Printf("[dl] server not registered: %s\n", task.ServerID)
 		m.mu.Lock()
 		task.Status = StatusFailed
 		task.Error = "server not registered"
@@ -164,13 +164,17 @@ func (m *Manager) run(task *Task) {
 		return
 	}
 
+	m.mu.Lock()
+	limit := m.speedLimit
+	m.mu.Unlock()
+
 	throttle := time.NewTicker(250 * time.Millisecond)
 	defer throttle.Stop()
 
 	lastBytes := task.DoneBytes
 	lastTime := time.Now()
 
-	err := Execute(task, reqFn, m.httpClient, func(done, total int64) {
+	err := Execute(task, reqFn, m.httpClient, limit, func(done, total int64) {
 		select {
 		case <-throttle.C:
 			now := time.Now()
@@ -193,13 +197,11 @@ func (m *Manager) run(task *Task) {
 
 	m.mu.Lock()
 	if err != nil {
-		fmt.Printf("[dl] %s error: %v\n", task.RomName, err)
 		if task.Status != StatusPaused {
 			task.Status = StatusFailed
 			task.Error = err.Error()
 		}
 	} else {
-		fmt.Printf("[dl] %s completed\n", task.RomName)
 		task.Status = StatusCompleted
 	}
 	m.activeCount--

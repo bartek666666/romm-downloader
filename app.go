@@ -47,6 +47,10 @@ func (a *App) startup(ctx context.Context) {
 		},
 	)
 
+	if limit := store.GetSpeedLimit(); limit > 0 {
+		a.manager.SetSpeedLimit(limit)
+	}
+
 	for _, srv := range store.GetServers() {
 		client := romm.NewClient(srv)
 		a.clients[srv.ID] = client
@@ -56,6 +60,16 @@ func (a *App) startup(ctx context.Context) {
 	if saved, err := store.LoadQueue(); err == nil && len(saved) > 0 {
 		a.manager.RestoreQueue(saved)
 	}
+}
+
+// --- Window control ---
+
+func (a *App) ShowWindow() {
+	wailsRuntime.Show(a.ctx)
+}
+
+func (a *App) QuitApp() {
+	wailsRuntime.Quit(a.ctx)
 }
 
 // --- Servers ---
@@ -261,10 +275,8 @@ func (a *App) GetRomDetail(serverID string, romID int) (*RomDetailInfo, error) {
 func (a *App) GetCovers(serverID string, coverPaths []string) map[string]string {
 	client, ok := a.clients[serverID]
 	if !ok {
-		fmt.Println("[covers] server not found:", serverID)
 		return nil
 	}
-	fmt.Printf("[covers] fetching %d covers for server %s\n", len(coverPaths), serverID)
 	result := make(map[string]string)
 	var mu sync.Mutex
 	var wg sync.WaitGroup
@@ -279,15 +291,9 @@ func (a *App) GetCovers(serverID string, coverPaths []string) map[string]string 
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			data, ct, err := client.FetchCover(path)
-			if err != nil {
-				fmt.Printf("[covers] error fetching %s: %v\n", path, err)
+			if err != nil || len(data) == 0 {
 				return
 			}
-			if len(data) == 0 {
-				fmt.Printf("[covers] empty data for %s\n", path)
-				return
-			}
-			fmt.Printf("[covers] ok %s (%d bytes, %s)\n", path, len(data), ct)
 			dataURL := "data:" + ct + ";base64," + base64.StdEncoding.EncodeToString(data)
 			mu.Lock()
 			result[path] = dataURL
@@ -295,7 +301,6 @@ func (a *App) GetCovers(serverID string, coverPaths []string) map[string]string 
 		}(p)
 	}
 	wg.Wait()
-	fmt.Printf("[covers] done, got %d/%d\n", len(result), len(coverPaths))
 	return result
 }
 
@@ -357,4 +362,16 @@ func (a *App) SelectDownloadDir() (string, error) {
 		return "", err
 	}
 	return dir, nil
+}
+
+func (a *App) GetSpeedLimit() int64 {
+	return a.store.GetSpeedLimit()
+}
+
+func (a *App) SetSpeedLimit(bps int64) error {
+	if err := a.store.SetSpeedLimit(bps); err != nil {
+		return err
+	}
+	a.manager.SetSpeedLimit(bps)
+	return nil
 }

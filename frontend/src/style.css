@@ -397,6 +397,21 @@ button.danger:hover {
   word-break: break-all;
 }
 
+.settings-select {
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.settings-select:focus {
+  border-color: var(--accent);
+}
+
 .pagination {
   display: flex;
   align-items: center;

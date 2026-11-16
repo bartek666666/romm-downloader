@@ -38,8 +38,16 @@ export function GetServers() {
   return window['go']['main']['App']['GetServers']();
 }
 
+export function GetSpeedLimit() {
+  return window['go']['main']['App']['GetSpeedLimit']();
+}
+
 export function PauseDownload(arg1) {
   return window['go']['main']['App']['PauseDownload'](arg1);
+}
+
+export function QuitApp() {
+  return window['go']['main']['App']['QuitApp']();
 }
 
 export function RemoveDownload(arg1) {
@@ -60,6 +68,14 @@ export function SelectDownloadDir() {
 
 export function SetDownloadDir(arg1) {
   return window['go']['main']['App']['SetDownloadDir'](arg1);
+}
+
+export function SetSpeedLimit(arg1) {
+  return window['go']['main']['App']['SetSpeedLimit'](arg1);
+}
+
+export function ShowWindow() {
+  return window['go']['main']['App']['ShowWindow']();
 }
 
 export function TestConnection(arg1, arg2, arg3) {

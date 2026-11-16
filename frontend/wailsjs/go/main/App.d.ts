@@ -21,7 +21,11 @@ export function GetRoms(arg1:string,arg2:number,arg3:number,arg4:number,arg5:str
 
 export function GetServers():Promise<Array<main.ServerInfo>>;
 
+export function GetSpeedLimit():Promise<number>;
+
 export function PauseDownload(arg1:string):Promise<void>;
+
+export function QuitApp():Promise<void>;
 
 export function RemoveDownload(arg1:string):Promise<void>;
 
@@ -32,5 +36,9 @@ export function ResumeDownload(arg1:string):Promise<void>;
 export function SelectDownloadDir():Promise<string>;
 
 export function SetDownloadDir(arg1:string):Promise<void>;
+
+export function SetSpeedLimit(arg1:number):Promise<void>;
+
+export function ShowWindow():Promise<void>;
 
 export function TestConnection(arg1:string,arg2:string,arg3:string):Promise<void>;
