@@ -151,7 +151,12 @@ func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, speedLimit in
 	if err != nil {
 		return fmt.Errorf("open file: %w", err)
 	}
-	defer f.Close()
+	closed := false
+	defer func() {
+		if !closed {
+			f.Close()
+		}
+	}()
 
 	t.DoneBytes = offset
 	if resp.ContentLength > 0 && resp.StatusCode == http.StatusPartialContent {
@@ -200,6 +205,13 @@ func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, speedLimit in
 			return fmt.Errorf("read: %w", readErr)
 		}
 	}
+
+	// Zamknij uchwyt PRZED rename — na Windows nie można zmienić nazwy
+	// otwartego pliku (ERROR_SHARING_VIOLATION: "plik używany przez inny proces").
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("close file: %w", err)
+	}
+	closed = true
 
 	if err := os.Rename(tmpPath, t.FilePath()); err != nil {
 		return fmt.Errorf("rename: %w", err)
