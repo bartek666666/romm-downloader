@@ -11,6 +11,8 @@ export function GetCovers(arg1:string,arg2:Array<string>):Promise<Record<string,
 
 export function GetDownloadDir():Promise<string>;
 
+export function GetLanguage():Promise<string>;
+
 export function GetPlatforms(arg1:string):Promise<Array<main.PlatformInfo>>;
 
 export function GetQueue():Promise<Array<download.Task>>;
@@ -37,7 +39,11 @@ export function SelectDownloadDir():Promise<string>;
 
 export function SetDownloadDir(arg1:string):Promise<void>;
 
+export function SetLanguage(arg1:string):Promise<void>;
+
 export function SetSpeedLimit(arg1:number):Promise<void>;
+
+export function SetUILanguage(arg1:string):Promise<void>;
 
 export function ShowWindow():Promise<void>;
 

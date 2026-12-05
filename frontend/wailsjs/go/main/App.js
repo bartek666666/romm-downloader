@@ -18,6 +18,10 @@ export function GetDownloadDir() {
   return window['go']['main']['App']['GetDownloadDir']();
 }
 
+export function GetLanguage() {
+  return window['go']['main']['App']['GetLanguage']();
+}
+
 export function GetPlatforms(arg1) {
   return window['go']['main']['App']['GetPlatforms'](arg1);
 }
@@ -70,8 +74,16 @@ export function SetDownloadDir(arg1) {
   return window['go']['main']['App']['SetDownloadDir'](arg1);
 }
 
+export function SetLanguage(arg1) {
+  return window['go']['main']['App']['SetLanguage'](arg1);
+}
+
 export function SetSpeedLimit(arg1) {
   return window['go']['main']['App']['SetSpeedLimit'](arg1);
+}
+
+export function SetUILanguage(arg1) {
+  return window['go']['main']['App']['SetUILanguage'](arg1);
 }
 
 export function ShowWindow() {

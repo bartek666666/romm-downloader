@@ -15,6 +15,7 @@ type Config struct {
 	DownloadDir string        `json:"download_dir"`
 	MaxParallel int           `json:"max_parallel"`
 	SpeedLimit  int64         `json:"speed_limit"`
+	Language    string        `json:"language"` // "" = auto, "en", "pl"
 }
 
 type Store struct {
@@ -140,6 +141,19 @@ func (s *Store) GetSpeedLimit() int64 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.config.SpeedLimit
+}
+
+func (s *Store) SetLanguage(lang string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.config.Language = lang
+	return s.save()
+}
+
+func (s *Store) GetLanguage() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.config.Language
 }
 
 func (s *Store) SaveQueue(tasks []download.Task) error {

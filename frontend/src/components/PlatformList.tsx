@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { GetPlatforms } from "../../wailsjs/go/main/App";
+import { useT } from "../i18n";
 
 interface PlatformInfo {
   id: number;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function PlatformList({ serverID, serverName, onSelect, onBack }: Props) {
+  const { t, tn } = useT();
   const [platforms, setPlatforms] = useState<PlatformInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,11 +33,11 @@ export default function PlatformList({ serverID, serverName, onSelect, onBack }:
   return (
     <div className="panel">
       <div className="panel-header">
-        <button onClick={onBack}>← Wstecz</button>
-        <h2>{serverName} — Platformy</h2>
+        <button onClick={onBack}>{t("common.back")}</button>
+        <h2>{t("platforms.title", { server: serverName })}</h2>
       </div>
 
-      {loading && <p className="loading">Ładowanie platform...</p>}
+      {loading && <p className="loading">{t("platforms.loading")}</p>}
       {error && <p className="error">{error}</p>}
 
       <div className="list">
@@ -43,7 +45,7 @@ export default function PlatformList({ serverID, serverName, onSelect, onBack }:
           <div key={p.id} className="list-item" onClick={() => onSelect(p)}>
             <div className="list-item-info">
               <strong>{p.name}</strong>
-              <span className="muted">{p.rom_count} gier</span>
+              <span className="muted">{tn("games", p.rom_count)}</span>
             </div>
             <span className="badge">{p.slug}</span>
           </div>

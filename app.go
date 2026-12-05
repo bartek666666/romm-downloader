@@ -13,6 +13,7 @@ import (
 	"romm-downloader/internal/config"
 	"romm-downloader/internal/download"
 	"romm-downloader/internal/romm"
+	"romm-downloader/internal/tray"
 )
 
 type App struct {
@@ -20,6 +21,7 @@ type App struct {
 	store   *config.Store
 	manager *download.Manager
 	clients map[string]*romm.Client
+	uiLang  string // resolved UI language ("en" or "pl"), set by the frontend
 }
 
 func NewApp() *App {
@@ -350,7 +352,7 @@ func (a *App) SetDownloadDir(dir string) error {
 
 func (a *App) SelectDownloadDir() (string, error) {
 	dir, err := wailsRuntime.OpenDirectoryDialog(a.ctx, wailsRuntime.OpenDialogOptions{
-		Title: "Wybierz katalog pobierania",
+		Title: a.dirDialogTitle(),
 	})
 	if err != nil {
 		return "", err
@@ -374,4 +376,27 @@ func (a *App) SetSpeedLimit(bps int64) error {
 	}
 	a.manager.SetSpeedLimit(bps)
 	return nil
+}
+
+// GetLanguage returns the saved language preference ("" = auto, "en", "pl").
+func (a *App) GetLanguage() string {
+	return a.store.GetLanguage()
+}
+
+func (a *App) SetLanguage(lang string) error {
+	return a.store.SetLanguage(lang)
+}
+
+// SetUILanguage tells the backend which language the UI resolved to,
+// so native parts (tray menu, dialogs) can follow it.
+func (a *App) SetUILanguage(lang string) {
+	a.uiLang = lang
+	tray.SetLanguage(lang)
+}
+
+func (a *App) dirDialogTitle() string {
+	if a.uiLang == "pl" {
+		return "Wybierz katalog pobierania"
+	}
+	return "Select download directory"
 }

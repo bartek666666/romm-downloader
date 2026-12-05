@@ -3,7 +3,7 @@
 Desktop client for downloading games from a self-hosted [RomM](https://github.com/rommapp/romm) server.
 Browse your library with covers, queue downloads, pause and resume them — on Linux and Windows.
 
-> The user interface is currently in Polish.
+> UI available in **English** and **Polish** — follows the system language, switchable in Settings.
 
 ## Features
 
@@ -15,6 +15,7 @@ Browse your library with covers, queue downloads, pause and resume them — on L
 - Optional download speed limit
 - Configurable download directory
 - System tray (closing the window minimizes to tray)
+- English and Polish UI (auto-detected, switchable in Settings)
 - Dark theme
 
 ## Download
@@ -49,6 +50,10 @@ wails build -platform windows/amd64 -trimpath
 ```
 
 Output lands in `build/bin/`. For live development: `wails dev`.
+
+## Translations
+
+UI strings live in `frontend/src/i18n.tsx` (one dictionary per language). To add a language, copy the `en` block, translate it and register it in `dictionaries`; the tray menu labels are in `internal/tray/tray.go`. PRs welcome.
 
 ## Stack
 

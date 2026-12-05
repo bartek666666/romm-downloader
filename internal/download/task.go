@@ -206,8 +206,8 @@ func Execute(t *Task, reqFn DownloadFunc, httpClient *http.Client, speedLimit in
 		}
 	}
 
-	// Zamknij uchwyt PRZED rename — na Windows nie można zmienić nazwy
-	// otwartego pliku (ERROR_SHARING_VIOLATION: "plik używany przez inny proces").
+	// Close the handle BEFORE rename — Windows cannot rename an open file
+	// (ERROR_SHARING_VIOLATION: "file is being used by another process").
 	if err := f.Close(); err != nil {
 		return fmt.Errorf("close file: %w", err)
 	}

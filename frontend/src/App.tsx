@@ -5,6 +5,7 @@ import RomList from "./components/RomList";
 import RomDetail from "./components/RomDetail";
 import DownloadQueue from "./components/DownloadQueue";
 import Settings from "./components/Settings";
+import { useT } from "./i18n";
 
 type View =
   | { page: "servers" }
@@ -13,6 +14,7 @@ type View =
   | { page: "romDetail"; serverID: string; platformID: number; platformName: string; romID: number; romName: string };
 
 function App() {
+  const { t } = useT();
   const [view, setView] = useState<View>({ page: "servers" });
   const [tab, setTab] = useState<"browse" | "downloads" | "settings">("browse");
 
@@ -23,19 +25,19 @@ function App() {
           className={tab === "browse" ? "tab active" : "tab"}
           onClick={() => setTab("browse")}
         >
-          Przeglądaj
+          {t("tab.browse")}
         </button>
         <button
           className={tab === "downloads" ? "tab active" : "tab"}
           onClick={() => setTab("downloads")}
         >
-          Pobieranie
+          {t("tab.downloads")}
         </button>
         <button
           className={tab === "settings" ? "tab active" : "tab"}
           onClick={() => setTab("settings")}
         >
-          Ustawienia
+          {t("tab.settings")}
         </button>
       </nav>
 

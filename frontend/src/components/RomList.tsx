@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { GetRoms, EnqueueDownload, GetCovers } from "../../wailsjs/go/main/App";
+import { useT } from "../i18n";
 
 interface RomInfo {
   id: number;
@@ -35,6 +36,7 @@ function formatSize(bytes: number): string {
 }
 
 export default function RomList({ serverID, platformID, platformName, onSelect, onBack }: Props) {
+  const { t, tn } = useT();
   const [roms, setRoms] = useState<RomInfo[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -93,23 +95,23 @@ export default function RomList({ serverID, platformID, platformName, onSelect, 
   return (
     <div className="panel">
       <div className="panel-header">
-        <button onClick={onBack}>← Wstecz</button>
+        <button onClick={onBack}>{t("common.back")}</button>
         <h2>{platformName}</h2>
-        <span className="muted">{total} gier</span>
+        <span className="muted">{tn("games", total)}</span>
       </div>
 
       <div className="search-bar">
         <input
-          placeholder="Szukaj tytułu..."
+          placeholder={t("roms.search")}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
         />
-        <button className="primary" onClick={handleSearch}>Szukaj</button>
-        {search && <button onClick={handleClear}>Wyczyść</button>}
+        <button className="primary" onClick={handleSearch}>{t("roms.searchButton")}</button>
+        {search && <button onClick={handleClear}>{t("roms.clear")}</button>}
       </div>
 
-      {loading && <p className="loading">Ładowanie ROM-ów...</p>}
+      {loading && <p className="loading">{t("roms.loading")}</p>}
       {error && <p className="error">{error}</p>}
 
       <div className="list">
@@ -131,7 +133,7 @@ export default function RomList({ serverID, platformID, platformName, onSelect, 
               disabled={queued.has(rom.id)}
               onClick={(e) => { e.stopPropagation(); handleDownload(rom); }}
             >
-              {queued.has(rom.id) ? "W kolejce" : "Pobierz"}
+              {queued.has(rom.id) ? t("common.queued") : t("common.download")}
             </button>
           </div>
         ))}
@@ -143,16 +145,16 @@ export default function RomList({ serverID, platformID, platformName, onSelect, 
             disabled={offset === 0}
             onClick={() => loadPage(offset - PAGE_SIZE, search)}
           >
-            ← Poprzednia
+            {t("roms.prev")}
           </button>
           <span className="muted">
-            Strona {currentPage} z {totalPages}
+            {t("roms.page", { page: currentPage, pages: totalPages })}
           </span>
           <button
             disabled={offset + PAGE_SIZE >= total}
             onClick={() => loadPage(offset + PAGE_SIZE, search)}
           >
-            Następna →
+            {t("roms.next")}
           </button>
         </div>
       )}

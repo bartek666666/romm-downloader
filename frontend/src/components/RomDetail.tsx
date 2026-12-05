@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { GetRomDetail, EnqueueDownload } from "../../wailsjs/go/main/App";
+import { useT } from "../i18n";
 
 interface RomDetailInfo {
   id: number;
@@ -29,6 +30,7 @@ function formatSize(bytes: number): string {
 }
 
 export default function RomDetail({ serverID, platformID, romID, romName, onBack }: Props) {
+  const { t } = useT();
   const [detail, setDetail] = useState<RomDetailInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -51,11 +53,11 @@ export default function RomDetail({ serverID, platformID, romID, romName, onBack
   return (
     <div className="panel">
       <div className="panel-header">
-        <button onClick={onBack}>← Wstecz</button>
+        <button onClick={onBack}>{t("common.back")}</button>
         <h2>{romName}</h2>
       </div>
 
-      {loading && <p className="loading">Ładowanie szczegółów...</p>}
+      {loading && <p className="loading">{t("detail.loading")}</p>}
       {error && <p className="error">{error}</p>}
 
       {detail && (
@@ -94,7 +96,7 @@ export default function RomDetail({ serverID, platformID, romID, romName, onBack
                 onClick={handleDownload}
                 style={{ marginTop: 12 }}
               >
-                {queued ? "W kolejce" : "Pobierz"}
+                {queued ? t("common.queued") : t("common.download")}
               </button>
             </div>
           </div>

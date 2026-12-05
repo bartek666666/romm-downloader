@@ -6,6 +6,7 @@ import {
   RemoveDownload,
 } from "../../wailsjs/go/main/App";
 import { EventsOn } from "../../wailsjs/runtime/runtime";
+import { useT, Key } from "../i18n";
 
 interface DownloadTask {
   id: string;
@@ -56,18 +57,12 @@ function formatETA(seconds: number): string {
   return h + "h " + m + "m";
 }
 
-function statusLabel(status: string): string {
-  switch (status) {
-    case "pending": return "Oczekuje";
-    case "active": return "Pobieranie";
-    case "paused": return "Pauza";
-    case "completed": return "Gotowe";
-    case "failed": return "Błąd";
-    default: return status;
-  }
-}
+const STATUSES = ["pending", "active", "paused", "completed", "failed"];
 
 export default function DownloadQueue() {
+  const { t } = useT();
+  const statusLabel = (status: string) =>
+    STATUSES.includes(status) ? t(`status.${status}` as Key) : status;
   const [tasks, setTasks] = useState<DownloadTask[]>([]);
 
   const load = () => {
@@ -93,13 +88,13 @@ export default function DownloadQueue() {
   return (
     <div className="panel">
       <div className="panel-header">
-        <h2>Pobieranie</h2>
-        <button onClick={load}>Odśwież</button>
+        <h2>{t("queue.title")}</h2>
+        <button onClick={load}>{t("queue.refresh")}</button>
       </div>
 
       <div className="list">
         {tasks.length === 0 && (
-          <p className="empty">Kolejka pusta. Wybierz gry do pobrania.</p>
+          <p className="empty">{t("queue.empty")}</p>
         )}
         {tasks.map((task) => (
           <div key={task.id} className="list-item download-item">
@@ -134,16 +129,16 @@ export default function DownloadQueue() {
             </div>
             <div className="download-actions">
               {task.status === "active" && (
-                <button onClick={() => PauseDownload(task.id)}>Pauza</button>
+                <button onClick={() => PauseDownload(task.id)}>{t("queue.pause")}</button>
               )}
               {task.status === "paused" && (
-                <button onClick={() => ResumeDownload(task.id)}>Wznów</button>
+                <button onClick={() => ResumeDownload(task.id)}>{t("queue.resume")}</button>
               )}
               <button className="danger" onClick={() => {
                 RemoveDownload(task.id);
                 setTasks((prev) => prev.filter((t) => t.id !== task.id));
               }}>
-                Usuń
+                {t("common.remove")}
               </button>
             </div>
           </div>
