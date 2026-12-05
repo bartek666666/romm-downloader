@@ -9,7 +9,13 @@
   "wailsjsdir": "./frontend",
   "tags": "webkit2_41",
   "author": {
-    "name": "bartek",
+    "name": "bartek666666",
     "email": ""
+  },
+  "info": {
+    "productName": "RomM Downloader",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright (c) 2026 bartek666666",
+    "comments": "Desktop client for RomM"
   }
 }
